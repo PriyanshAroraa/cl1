@@ -1,0 +1,141 @@
+================================================================================
+NOTES: DMV1 - Weather Data Analysis using OpenWeatherMap API
+================================================================================
+
+PROJECT DESCRIPTION:
+This project fetches weather forecast data from OpenWeatherMap API, processes
+the data, and performs analysis including temperature, humidity, and wind
+speed visualization over time.
+
+================================================================================
+CODE EXPLANATION:
+================================================================================
+
+1. API SETUP:
+   - Uses OpenWeatherMap API to fetch weather forecast data
+   - Requires API key for authentication
+   - Uses latitude and longitude to specify location
+
+2. DATA FETCHING:
+   - Makes HTTP GET request to API endpoint
+   - Retrieves 5-day weather forecast data
+   - Parses JSON response
+
+3. DATA EXTRACTION:
+   - Extracts timestamps, temperature, humidity, wind speed, weather
+     description from API response
+   - Converts timestamps from Unix seconds to datetime format
+
+4. DATA PREPROCESSING:
+   - Creates pandas DataFrame from extracted data
+   - Handles missing values
+   - Converts temperature from Kelvin to Celsius
+   - Sets timestamp as index for time series analysis
+
+5. DATA ANALYSIS:
+   - Calculates maximum, minimum, and average temperature
+   - Performs statistical analysis on weather parameters
+
+6. DATA VISUALIZATION:
+   - Plots temperature and humidity over time
+   - Visualizes wind speed trends
+   - Creates line plots for time series analysis
+
+7. DATA AGGREGATION:
+   - Aggregates data by day (daily summary)
+   - Calculates mean, min, max for temperature
+   - Calculates mean for humidity and wind speed
+
+================================================================================
+KEY CONCEPTS:
+================================================================================
+
+1. REST API:
+   - Representational State Transfer API
+   - Uses HTTP methods (GET, POST, etc.)
+   - Returns data in JSON format
+
+2. JSON Parsing:
+   - JavaScript Object Notation format
+   - Nested data structure
+   - Extracts specific fields from nested structure
+
+3. Time Series Data:
+   - Data indexed by time
+   - Timestamp as index enables time-based operations
+   - Resampling and aggregation by time periods
+
+4. Data Resampling:
+   - Aggregating data by time periods (daily, hourly, etc.)
+   - Reduces granularity for summary statistics
+   - Useful for trend analysis
+
+5. Temperature Conversion:
+   - Kelvin to Celsius: °C = K - 273.15
+   - API returns temperature in Kelvin
+   - Conversion needed for human-readable format
+
+================================================================================
+VIVA QUESTIONS & ANSWERS:
+================================================================================
+
+Q1: What is an API and how does it work?
+A1: API (Application Programming Interface) allows software to communicate
+    with external services. It uses HTTP requests to fetch data and returns
+    JSON format. OpenWeatherMap API provides weather data for any location.
+
+Q2: How do you fetch data from an API in Python?
+A2: Use requests library to make HTTP GET request to API endpoint. Include
+    required parameters (latitude, longitude, API key). Parse JSON response
+    using .json() method.
+
+Q3: Why do we convert temperature from Kelvin to Celsius?
+A3: OpenWeatherMap API returns temperature in Kelvin. Converting to Celsius
+    makes it human-readable and more familiar. Formula: °C = K - 273.15.
+
+Q4: What is time series data and why is it important?
+A4: Time series data is indexed by time (timestamps). It enables time-based
+    analysis, trend identification, and temporal aggregations. Setting
+    timestamp as index allows resampling operations.
+
+Q5: What is data resampling and why is it useful?
+A5: Resampling aggregates data by time periods (daily, weekly, monthly).
+    It reduces granularity, provides summary statistics, and helps identify
+    trends. Useful for understanding patterns over time.
+
+Q6: How do you handle missing values in time series data?
+A6: Use fillna() to replace missing values. Options include: forward fill,
+    backward fill, mean/median imputation, or dropping missing values.
+    Choice depends on data characteristics and analysis goals.
+
+Q7: What is the purpose of setting timestamp as index?
+A7: Setting timestamp as index enables time-based operations: resampling,
+    time-based filtering, time series plotting, and time-aware aggregations.
+    It transforms DataFrame into time series structure.
+
+Q8: What are the advantages of using API for data collection?
+A8: Advantages: real-time data, automated updates, no manual data entry,
+    access to large datasets, standardized format (JSON), reliable source.
+
+Q9: What is JSON and how is it structured?
+A9: JSON (JavaScript Object Notation) is a data format with key-value pairs.
+    It supports nested structures (objects within objects, arrays). Commonly
+    used for API responses due to its simplicity and readability.
+
+Q10: How do you visualize time series data?
+A10: Use line plots with time on x-axis and values on y-axis. Matplotlib
+     and seaborn provide plotting functions. Time series plots show trends,
+     patterns, and seasonal variations over time.
+
+================================================================================
+TECHNICAL DETAILS:
+================================================================================
+
+- API: OpenWeatherMap API (5-day forecast)
+- Library: requests (HTTP requests), pandas (data manipulation)
+- Data Format: JSON response
+- Visualization: Matplotlib, Seaborn
+- Location: Pune, India (coordinates: 18.60°N, 73.79°E)
+
+================================================================================
+

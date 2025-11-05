@@ -1,0 +1,102 @@
+# K-Means Clustering on Iris Dataset
+# This code performs unsupervised clustering on Iris flower dataset
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+import seaborn as sns
+
+# Load the dataset
+data = pd.read_csv("Iris.csv")
+
+# Display dataset info
+print(data.info())
+print("\nMissing values:", data.isnull().sum())
+
+# Extract target and features
+target_data = data.iloc[:, 4]  # Species column
+print("\nUnique species:", target_data.unique())
+
+# Extract features for clustering (excluding Id and Species)
+clustering_data = data.iloc[:, [0, 1, 2, 3]]
+print("\nClustering data head:")
+print(clustering_data.head())
+
+# Visualize original data
+fig, ax = plt.subplots(figsize=(15, 7))
+sns.set(font_scale=1.5)
+ax = sns.scatterplot(x=data['SepalLengthCm'], y=data['SepalWidthCm'], 
+                     s=70, color='#f73434', edgecolor='#f73434', linewidth=0.3)
+ax.set_ylabel('Sepal Width (in cm)')
+ax.set_xlabel('Sepal Length (in cm)')
+plt.title('Sepal Length vs Width', fontsize=20)
+plt.show()
+
+# Calculate WCSS (Within-Cluster Sum of Squares) for elbow method
+wcss = []
+for i in range(1, 11):
+    km = KMeans(n_clusters=i, init='k-means++', random_state=42)
+    km.fit(clustering_data)
+    wcss.append(km.inertia_)
+
+print("\nWCSS values:", np.array(wcss))
+
+# Apply K-Means with 4 clusters
+kms = KMeans(n_clusters=4, init='k-means++', random_state=42)
+kms.fit(clustering_data)
+
+# Predict clusters
+clusters = clustering_data.copy()
+clusters['Cluster_Prediction'] = kms.fit_predict(clustering_data)
+print("\nCluster predictions:")
+print(clusters.head())
+
+# Display cluster centers
+print("\nCluster centers:")
+print(kms.cluster_centers_)
+
+# Visualize clustering results
+sns.set(style="whitegrid", font_scale=1.5)
+fig, ax = plt.subplots(figsize=(15, 7))
+
+# Plot clusters
+scatter = sns.scatterplot(
+    data=clusters,
+    x='SepalLengthCm',
+    y='SepalWidthCm',
+    hue='Cluster_Prediction',
+    palette='Set1',
+    s=100,
+    edgecolor='black',
+    linewidth=0.5,
+    alpha=0.8,
+    ax=ax
+)
+
+# Scale data and refit for centroid visualization
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+scaled_data = scaler.fit_transform(clusters[['SepalLengthCm', 'SepalWidthCm']])
+kms.fit(scaled_data)
+
+# Inverse-transform centroids to original scale
+centroids_original = scaler.inverse_transform(kms.cluster_centers_)
+
+# Plot centroids
+ax.scatter(
+    centroids_original[:, 0],
+    centroids_original[:, 1],
+    s=250, c='yellow', edgecolors='black', marker='X', label='Centroids'
+)
+
+# Labels and title
+ax.set_title('KMeans Clustering: Sepal Length vs Width', fontsize=22, weight='bold')
+ax.set_xlabel('Sepal Length (cm)')
+ax.set_ylabel('Sepal Width (cm)')
+ax.legend(title='Cluster')
+ax.grid(True, linestyle='--', alpha=0.5)
+
+plt.tight_layout()
+plt.show()
+

@@ -1,0 +1,56 @@
+# PCA Wine Analysis - Dimensionality Reduction
+# This code performs Principal Component Analysis on Wine dataset
+
+import pandas as pd
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+
+# Load the dataset
+df = pd.read_csv("Wine.csv")
+
+# Display dataset info
+print(df.head())
+print("\nNull values:", df.isnull().sum())
+print("\nCustomer segments:", df['Customer_Segment'].unique())
+
+# Separate features and target
+X = df.drop('Customer_Segment', axis=1)
+y = df['Customer_Segment']
+
+# Standardize the features
+sc = StandardScaler()
+X_scaled = sc.fit_transform(X)
+
+# Apply PCA without specifying components to see all variance ratios
+pca = PCA()
+X_pca = pca.fit_transform(X_scaled)
+
+# Get explained variance ratio
+explained_variance_ratio = pca.explained_variance_ratio_
+
+# Plot cumulative explained variance
+plt.plot(range(1, len(explained_variance_ratio) + 1), explained_variance_ratio.cumsum(), 
+         marker="o", linestyle='--')
+plt.xlabel("Number of Principal Components")
+plt.ylabel("Cumulative Explained variance")
+plt.title("Explained variance Ratio")
+plt.show()
+
+# Apply PCA with 2 components for visualization
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+# Visualize the data in 2D PCA space
+plt.figure(figsize=(8, 6))
+for target, color, label in zip([1, 2, 3], ['red', 'blue', 'green'], 
+                                 ['Red Wine', 'Blue Wine', 'Green Wine']):
+    indices = (y == target)
+    plt.scatter(X_pca[indices, 0], X_pca[indices, 1], c=color, label=label)
+
+plt.xlabel('Principal Component 1')
+plt.ylabel('Principal Component 2')
+plt.title('PCA: Wine Distribution')
+plt.legend()
+plt.show()
+

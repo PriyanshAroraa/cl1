@@ -1,0 +1,142 @@
+================================================================================
+NOTES: ML2 - Uber Fare Prediction using Regression Models
+================================================================================
+
+PROJECT DESCRIPTION:
+This project predicts Uber fare amounts using multiple regression algorithms
+(Linear, Ridge, and Lasso Regression). It includes data preprocessing, outlier
+removal, feature engineering, and model comparison.
+
+================================================================================
+CODE EXPLANATION:
+================================================================================
+
+1. DATA LOADING:
+   - Loads Uber dataset containing ride information
+   - Includes pickup location, datetime, passenger count, and fare amount
+
+2. DATA PREPROCESSING:
+   - Handles missing values by dropping them
+   - Converts pickup_datetime to datetime format
+   - Extracts temporal features (hour, day of week)
+
+3. FEATURE ENGINEERING:
+   - Creates pickup_hour and pickup_dayofweek from datetime
+   - Removes unnecessary columns (Unnamed: 0, key, pickup_datetime)
+
+4. OUTLIER DETECTION & REMOVAL:
+   - Uses IQR (Interquartile Range) method to detect outliers
+   - Removes outliers from fare_amount column
+   - Visualizes outliers before and after removal
+
+5. EXPLORATORY DATA ANALYSIS:
+   - Creates correlation heatmap to understand feature relationships
+   - Identifies highly correlated features
+
+6. MODEL TRAINING:
+   - Splits data into training (80%) and testing (20%) sets
+   - Standardizes features using StandardScaler
+   - Trains three regression models:
+     * Linear Regression
+     * Ridge Regression (L2 regularization)
+     * Lasso Regression (L1 regularization)
+
+7. MODEL EVALUATION:
+   - Calculates R2 score (coefficient of determination)
+   - Calculates RMSE (Root Mean Squared Error)
+   - Calculates MAE (Mean Absolute Error)
+   - Compares performance of all models
+
+================================================================================
+KEY CONCEPTS:
+================================================================================
+
+1. Linear Regression:
+   - Simple linear model: y = mx + b
+   - No regularization, can overfit with many features
+
+2. Ridge Regression (L2 Regularization):
+   - Adds penalty term: sum of squared coefficients
+   - Prevents overfitting, shrinks coefficients
+   - Good when features are correlated
+
+3. Lasso Regression (L1 Regularization):
+   - Adds penalty term: sum of absolute coefficients
+   - Can eliminate features (sets coefficients to zero)
+   - Good for feature selection
+
+4. IQR Method:
+   - Interquartile Range = Q3 - Q1
+   - Outliers: values < Q1 - 1.5*IQR or > Q3 + 1.5*IQR
+
+5. Evaluation Metrics:
+   - R2 Score: Proportion of variance explained (higher is better, max=1)
+   - RMSE: Average prediction error in same units as target
+   - MAE: Average absolute error, more robust to outliers
+
+================================================================================
+VIVA QUESTIONS & ANSWERS:
+================================================================================
+
+Q1: What is the difference between Linear, Ridge, and Lasso Regression?
+A1: Linear Regression has no regularization. Ridge adds L2 penalty (sum of
+    squared coefficients) to prevent overfitting. Lasso adds L1 penalty
+    (sum of absolute coefficients) which can eliminate features entirely.
+
+Q2: Why do we standardize features before training regression models?
+A2: Standardization ensures all features are on the same scale, which is
+    important for regularization techniques. Without it, features with larger
+    scales would dominate the penalty terms.
+
+Q3: What is the IQR method for outlier detection?
+A3: IQR (Interquartile Range) = Q3 - Q1. Outliers are values outside
+    [Q1 - 1.5*IQR, Q3 + 1.5*IQR]. This method is robust and doesn't assume
+    normal distribution.
+
+Q4: Why do we extract features from datetime?
+A4: Temporal features like hour and day of week can capture patterns in
+    demand (e.g., rush hours, weekends). This helps the model learn
+    time-based fare patterns.
+
+Q5: What is R2 score and what does it indicate?
+A5: R2 score (coefficient of determination) measures how well the model
+    explains variance in the target variable. R2 = 1 means perfect fit,
+    R2 = 0 means model performs as well as predicting mean.
+
+Q6: What is the difference between RMSE and MAE?
+A6: RMSE (Root Mean Squared Error) penalizes large errors more heavily,
+    making it sensitive to outliers. MAE (Mean Absolute Error) treats all
+    errors equally, making it more robust to outliers.
+
+Q7: When would you choose Ridge over Lasso regression?
+A7: Choose Ridge when you want to keep all features but reduce their impact
+    (shrinkage). Choose Lasso when you want feature selection (eliminate
+    irrelevant features) or when you have many features.
+
+Q8: What is regularization and why is it important?
+A8: Regularization adds a penalty term to the loss function to prevent
+    overfitting. It constrains model complexity, leading to better
+    generalization on unseen data.
+
+Q9: How does train-test split help in model evaluation?
+A9: Train-test split evaluates model performance on unseen data, providing
+    an unbiased estimate of how well the model will generalize to new data.
+    Without it, we can't assess overfitting.
+
+Q10: What feature engineering techniques are used in this code?
+A10: The code extracts temporal features (hour, day of week) from datetime,
+     removes outliers, and standardizes features. These techniques improve
+     model performance and interpretability.
+
+================================================================================
+TECHNICAL DETAILS:
+================================================================================
+
+- Algorithms: Linear Regression, Ridge Regression, Lasso Regression
+- Libraries: sklearn.linear_model, sklearn.metrics
+- Preprocessing: StandardScaler, train_test_split
+- Evaluation Metrics: R2 Score, RMSE, MAE
+- Dataset: uber.csv with ride information
+
+================================================================================
+

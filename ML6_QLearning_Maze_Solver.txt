@@ -1,0 +1,132 @@
+# Q-Learning Maze Solver using Reinforcement Learning
+# This code implements Q-Learning algorithm to solve a maze
+
+import numpy as np
+import random
+
+# Get maze dimensions from user
+rows = int(input("Enter number of rows in the maze: "))
+cols = int(input("Enter number of columns in the maze: "))
+
+# Get maze layout from user
+print("Enter the maze layout row by row (0 = free, 1 = wall):")
+maze = []
+for r in range(rows):
+    while True:
+        row = input(f"Row {r}: ").strip().split()
+        if len(row) == cols and all(cell in ['0', '1'] for cell in row):
+            maze.append([int(cell) for cell in row])
+            break
+        else:
+            print(f"Invalid input. Enter exactly {cols} numbers (0 or 1).")
+maze = np.array(maze)
+
+# Function to get valid position from user
+def get_position(prompt):
+    while True:
+        try:
+            pos = tuple(map(int, input(prompt).split()))
+            if 0 <= pos[0] < rows and 0 <= pos[1] < cols and maze[pos[0], pos[1]] == 0:
+                return pos
+            else:
+                print("Position invalid or is a wall.")
+        except:
+            print("Enter two integers separated by space.")
+
+# Get start and goal positions
+start = get_position("Enter start position (row col): ")
+goal = get_position("Enter goal position (row col): ")
+
+# Define actions and Q-table parameters
+actions = ['up', 'down', 'left', 'right']
+state_size = rows * cols
+action_size = len(actions)
+
+# Get Q-learning hyperparameters from user
+alpha = float(input("Enter learning rate alpha (e.g., 0.1): "))
+gamma = float(input("Enter discount factor gamma (e.g., 0.9): "))
+epsilon = float(input("Enter exploration rate epsilon (e.g., 0.2): "))
+episodes = int(input("Enter number of episodes for training: "))
+
+# Helper functions
+def state_index(pos):
+    """Convert position to state index"""
+    return pos[0] * cols + pos[1]
+
+def is_valid(pos):
+    """Check if position is valid (within bounds and not a wall)"""
+    r, c = pos
+    return 0 <= r < rows and 0 <= c < cols and maze[r, c] == 0
+
+def step(pos, action):
+    """Take action and return new position and reward"""
+    r, c = pos
+    if action == 'up':
+        r -= 1
+    elif action == 'down':
+        r += 1
+    elif action == 'left':
+        c -= 1
+    elif action == 'right':
+        c += 1
+
+    new_pos = (r, c)
+    if not is_valid(new_pos):
+        new_pos = pos  # Stay in place if hit wall
+    reward = 10 if new_pos == goal else -1  # Reward for reaching goal
+    return new_pos, reward
+
+# Initialize Q-table
+Q = np.zeros((state_size, action_size))
+
+# Q-Learning training
+print("\nTraining agent...")
+for ep in range(episodes):
+    pos = start
+    while pos != goal:
+        state = state_index(pos)
+        
+        # Epsilon-greedy action selection
+        if random.random() < epsilon:
+            action_idx = random.randint(0, action_size - 1)  # Explore
+        else:
+            action_idx = np.argmax(Q[state])  # Exploit
+        
+        action = actions[action_idx]
+        
+        # Take action
+        new_pos, reward = step(pos, action)
+        new_state = state_index(new_pos)
+        
+        # Q-learning update rule
+        Q[state, action_idx] += alpha * (reward + gamma * np.max(Q[new_state]) - Q[state, action_idx])
+        
+        pos = new_pos
+
+print("Training completed!")
+
+# Find optimal path using learned Q-values
+pos = start
+path = [pos]
+while pos != goal:
+    state = state_index(pos)
+    action_idx = np.argmax(Q[state])  # Choose best action
+    action = actions[action_idx]
+    pos, _ = step(pos, action)
+    path.append(pos)
+
+# Display maze with path
+def print_maze_path(maze, path, goal):
+    """Visualize maze with optimal path"""
+    maze_vis = maze.astype(str)
+    for r, c in path:
+        maze_vis[r, c] = '*'
+    maze_vis[goal] = 'G'
+    print("\nMaze with optimal path:")
+    for row in maze_vis:
+        print(' '.join(row))
+
+print("\nOptimal path found by the agent:")
+print(path)
+print_maze_path(maze, path, goal)
+

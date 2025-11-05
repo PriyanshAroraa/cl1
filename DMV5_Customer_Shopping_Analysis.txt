@@ -1,0 +1,86 @@
+# Customer Shopping Data Analysis
+# This code analyzes customer shopping data and creates visualizations
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import plotly.express as px
+
+# Load the dataset
+df = pd.read_csv("customer_shopping_data.csv")
+
+# Display dataset information
+print("Dataset Head:")
+print(df.head())
+
+# Analyze shopping mall distribution
+print("\nShopping Mall Distribution:")
+print(df.groupby("shopping_mall").count())
+
+# Analyze category distribution
+print("\nCategory Distribution:")
+print(df.groupby("category").count())
+
+# Calculate sales by shopping mall
+branch_sales = df.groupby("shopping_mall").sum()
+print("\nSales by Shopping Mall:")
+print(branch_sales)
+
+# Calculate sales by category
+category_sales = df.groupby("category").sum()
+print("\nSales by Category:")
+print(category_sales)
+
+# Sort sales by shopping mall (descending)
+sorted_branch_sales = branch_sales.sort_values(by="price", ascending=False)
+print("\nSales by Shopping Mall (Sorted):")
+print(sorted_branch_sales)
+
+# Sort sales by category (descending)
+sorted_category_sales = category_sales.sort_values(by="price", ascending=False)
+print("\nSales by Category (Sorted):")
+print(sorted_category_sales)
+
+# Visualize sales distribution by shopping mall using pie chart
+plt.figure(figsize=(6, 6))
+plt.pie(
+    branch_sales["price"],
+    labels=branch_sales.index,
+    autopct="%1.1f%%",  # Shows percentage with 1 decimal place
+    startangle=90
+)
+plt.title("Sales Distribution by Shopping Mall")
+plt.show()
+
+# Visualize sales distribution by category using pie chart
+plt.figure(figsize=(6, 6))
+plt.pie(
+    category_sales["price"],
+    labels=category_sales.index,
+    autopct="%1.1f%%",  # Shows percentage with 1 decimal place
+    startangle=90
+)
+plt.title("Sales Distribution by Category")
+plt.show()
+
+# Create pivot table for combined analysis
+combined_pivot = df.pivot_table(
+    index="shopping_mall",
+    columns="category",
+    values="price",
+    aggfunc="sum"
+)
+
+print("\nCombined Pivot Table (Shopping Mall vs Category):")
+print(combined_pivot)
+
+# Visualize combined data using grouped bar chart
+combined_pivot.plot(kind="bar", figsize=(10, 6))
+plt.title("Sales by Category at Different Shopping Malls")
+plt.xlabel("Shopping Mall")
+plt.ylabel("Sales (Price)")
+plt.legend(title="Category", bbox_to_anchor=(1.05, 1), loc='upper left')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+

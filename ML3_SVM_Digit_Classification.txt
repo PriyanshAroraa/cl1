@@ -1,0 +1,62 @@
+# SVM Digit Classification
+# This code classifies handwritten digits using Support Vector Machine
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn import svm
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# Load digits dataset
+digits = load_digits()
+X, y = digits.data, digits.target
+
+# Display dataset shape
+print("Shape of X:", X.shape)  # (1797, 64) -> 1797 samples, 64 features (8x8 image flattened)
+print("Shape of y:", y.shape)
+
+# Visualize sample digits
+fig, axes = plt.subplots(2, 5, figsize=(10, 5))
+for i, ax in enumerate(axes.flat):
+    ax.imshow(digits.images[i], cmap="gray")
+    ax.set_title(f"Label: {digits.target[i]}")
+    ax.axis("off")
+plt.show()
+
+# Split data into train and test sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# Train SVM classifier
+svc = svm.SVC(gamma=0.001, C=100)
+svc.fit(X_train, y_train)
+
+# Make predictions
+y_pred = svc.predict(X_test)
+
+# Evaluate model
+print("✅ Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# Confusion matrix
+cm = confusion_matrix(y_test, y_pred)
+plt.figure(figsize=(8, 6))
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", 
+            xticklabels=digits.target_names, yticklabels=digits.target_names)
+plt.xlabel("Predicted")
+plt.ylabel("True")
+plt.title("Confusion Matrix")
+plt.show()
+
+# Visualize predictions
+fig, axes = plt.subplots(2, 5, figsize=(10, 5))
+for i, ax in enumerate(axes.flat):
+    ax.imshow(X_test[i].reshape(8, 8), cmap="gray")
+    ax.set_title(f"Pred: {y_pred[i]}\nTrue: {y_test[i]}")
+    ax.axis("off")
+plt.show()
+

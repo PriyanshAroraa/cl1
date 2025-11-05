@@ -1,0 +1,153 @@
+================================================================================
+NOTES: ML6 - Q-Learning Maze Solver (Reinforcement Learning)
+================================================================================
+
+PROJECT DESCRIPTION:
+This project implements Q-Learning, a reinforcement learning algorithm,
+to solve a maze. The agent learns the optimal path from start to goal
+through trial and error using rewards and Q-values.
+
+================================================================================
+CODE EXPLANATION:
+================================================================================
+
+1. MAZE SETUP:
+   - Gets maze dimensions (rows, cols) from user
+   - Gets maze layout (0 = free space, 1 = wall)
+   - Gets start and goal positions
+
+2. Q-LEARNING PARAMETERS:
+   - alpha (learning rate): Controls how much new information updates Q-values
+   - gamma (discount factor): Importance of future rewards
+   - epsilon (exploration rate): Balance between exploration and exploitation
+   - episodes: Number of training iterations
+
+3. STATE-ACTION REPRESENTATION:
+   - Converts position (row, col) to state index
+   - Actions: up, down, left, right
+   - Q-table: stores Q-values for each state-action pair
+
+4. Q-LEARNING ALGORITHM:
+   - Initializes Q-table with zeros
+   - For each episode:
+     * Starts at start position
+     * Uses epsilon-greedy policy (explore or exploit)
+     * Takes action, gets reward
+     * Updates Q-value using Bellman equation
+     * Continues until goal reached
+
+5. PATH FINDING:
+   - After training, uses learned Q-values
+   - At each state, chooses action with highest Q-value
+   - Follows optimal path from start to goal
+
+6. VISUALIZATION:
+   - Displays maze with optimal path marked
+   - Shows path as sequence of positions
+
+================================================================================
+KEY CONCEPTS:
+================================================================================
+
+1. Reinforcement Learning:
+   - Agent learns by interacting with environment
+   - Receives rewards for actions
+   - Learns optimal policy to maximize cumulative reward
+
+2. Q-Learning:
+   - Model-free reinforcement learning algorithm
+   - Learns Q-values (quality of action in state)
+   - Uses Bellman equation for updates
+
+3. Q-Value (Q-function):
+   - Q(s, a) = expected cumulative reward from state s taking action a
+   - Represents quality of action in given state
+   - Higher Q-value = better action
+
+4. Epsilon-Greedy Policy:
+   - Exploration: randomly choose action (epsilon probability)
+   - Exploitation: choose best action (1-epsilon probability)
+   - Balances exploration vs exploitation
+
+5. Bellman Equation:
+   - Q(s,a) = Q(s,a) + α[r + γ*max(Q(s',a')) - Q(s,a)]
+   - Updates Q-value based on current reward and future rewards
+   - α = learning rate, γ = discount factor
+
+6. Reward Structure:
+   - Positive reward for reaching goal (+10)
+   - Negative reward for each step (-1)
+   - Encourages finding shortest path
+
+================================================================================
+VIVA QUESTIONS & ANSWERS:
+================================================================================
+
+Q1: What is Q-Learning and how does it work?
+A1: Q-Learning is a model-free reinforcement learning algorithm that learns
+    Q-values (quality of actions) through trial and error. It uses Bellman
+    equation to update Q-values iteratively until convergence to optimal
+    policy.
+
+Q2: What is the Q-function and what does it represent?
+A2: Q-function Q(s,a) represents the expected cumulative reward of taking
+    action 'a' in state 's'. It stores the quality of each state-action pair
+    and guides the agent to choose optimal actions.
+
+Q3: What is epsilon-greedy policy and why is it important?
+A3: Epsilon-greedy balances exploration (trying new actions) and exploitation
+    (using best known actions). It randomly explores with probability epsilon
+    and exploits with probability (1-epsilon). This prevents getting stuck
+    in local optima.
+
+Q4: What are the hyperparameters in Q-Learning and what do they control?
+A4: alpha (learning rate): Controls how much new information updates Q-values.
+    gamma (discount factor): Determines importance of future rewards.
+    epsilon (exploration rate): Balance between exploration and exploitation.
+
+Q5: What is the Bellman equation in Q-Learning?
+A5: Q(s,a) = Q(s,a) + α[r + γ*max(Q(s',a')) - Q(s,a)]
+    It updates Q-value based on: current reward (r), maximum future Q-value
+    (γ*max(Q(s',a'))), and current Q-value. This iteratively improves estimates.
+
+Q6: What is the difference between exploration and exploitation?
+A6: Exploration: Trying new/random actions to discover better paths.
+    Exploitation: Using best known actions based on learned Q-values.
+    Balance is crucial - too much exploration wastes time, too much
+    exploitation may miss optimal paths.
+
+Q7: Why do we use negative rewards for each step?
+A7: Negative step rewards encourage finding shortest paths. Each step costs
+    -1, so agent learns to minimize steps. This creates incentive to find
+    efficient paths rather than wandering randomly.
+
+Q8: What is model-free reinforcement learning?
+A8: Model-free means the algorithm doesn't need a model of the environment
+    (transition probabilities, reward function). It learns directly from
+    experience through trial and error, making it flexible and applicable
+    to unknown environments.
+
+Q9: How does Q-Learning converge to optimal policy?
+A9: Through iterative updates using Bellman equation, Q-values converge to
+    optimal values. As episodes increase, Q-table stabilizes, and choosing
+    actions with highest Q-values gives optimal policy. Convergence guaranteed
+    under certain conditions.
+
+Q10: What are the advantages of Q-Learning?
+A10: Advantages: Model-free (no environment model needed), learns optimal
+     policy, handles stochastic environments, works with discrete state-action
+     spaces, relatively simple to implement.
+
+================================================================================
+TECHNICAL DETAILS:
+================================================================================
+
+- Algorithm: Q-Learning (Temporal Difference Learning)
+- Type: Model-free, Off-policy Reinforcement Learning
+- State Space: Discrete (maze positions)
+- Action Space: Discrete (up, down, left, right)
+- Q-Table: State-action value table
+- Update Rule: Bellman equation
+
+================================================================================
+

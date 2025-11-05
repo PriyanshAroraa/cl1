@@ -1,0 +1,95 @@
+# Telecom Customer Churn Data Preprocessing and Analysis
+# This code preprocesses telecom customer churn dataset
+
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load the dataset
+data = pd.read_csv("telecom_customer_churn.csv")
+
+# Display dataset information
+print("Dataset Info:")
+print(data.info())
+
+# Display statistical summary
+print("\nDataset Statistics:")
+print(data.describe())
+
+# Check for missing values
+print("\nMissing Values Before Preprocessing:")
+print(data.isnull().sum())
+
+# Fill numeric columns with mean
+data.fillna(data.mean(numeric_only=True), inplace=True)
+
+# Fill categorical columns with mode
+for col in data.select_dtypes(include=['object']).columns:
+    data[col] = data[col].fillna(data[col].mode()[0])
+
+print("\nMissing Values After Preprocessing:")
+print(data.isnull().sum())
+
+# Check for duplicates
+print("\nNumber of rows before removing duplicates:", len(data))
+print("Duplicates:", data.duplicated().sum())
+
+# Drop duplicates
+data.drop_duplicates(inplace=True)
+print("Number of rows after removing duplicates:", len(data))
+
+# Standardize numeric columns
+numeric_cols = data.select_dtypes(include=['float64', 'int64']).columns
+scaler = StandardScaler()
+data[numeric_cols] = scaler.fit_transform(data[numeric_cols])
+
+print("\nPreprocessed Data Head:")
+print(data.head())
+
+# Visualize numeric features using boxplots
+plt.figure(figsize=(12, 6))
+sns.boxplot(data=data.select_dtypes(include=['number']))
+plt.title("Boxplots of Numeric Features in Telecom Churn Dataset")
+plt.xticks(rotation=45)
+plt.show()
+
+# Remove outliers using IQR method
+print("\nRemoving outliers using IQR method...")
+for col in data.select_dtypes(include=['float64', 'int64']).columns:
+    Q1 = data[col].quantile(0.25)
+    Q3 = data[col].quantile(0.75)
+    IQR = Q3 - Q1
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+    data = data[(data[col] >= lower) & (data[col] <= upper)]
+
+print(f"Dataset shape after outlier removal: {data.shape}")
+
+# Visualize after outlier removal
+plt.figure(figsize=(12, 6))
+sns.boxplot(data=data.select_dtypes(include=['number']))
+plt.title("Boxplots of Numeric Features After Outlier Removal")
+plt.xticks(rotation=45)
+plt.show()
+
+# Prepare features and target for modeling
+X = data.drop("Total Revenue", axis=1)
+y = data["Total Revenue"]
+
+# Split the dataset into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTrain-Test Split:")
+print(f"X_train shape: {X_train.shape}")
+print(f"y_train shape: {y_train.shape}")
+print(f"X_test shape: {X_test.shape}")
+print(f"y_test shape: {y_test.shape}")
+
+# Export preprocessed data to CSV
+output_path = "preprocessed_telecom_churn.csv"
+data.to_csv(output_path, index=False)
+print(f"\nExported preprocessed data to: {output_path}")
+

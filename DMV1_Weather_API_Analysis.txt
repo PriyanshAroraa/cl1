@@ -1,0 +1,95 @@
+# Weather Data Analysis using OpenWeatherMap API
+# This code fetches weather forecast data and performs analysis
+
+import requests
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# API Key (replace with your own key)
+api_key = "9338f5b5c34c36b3b435fc6f593244b2"
+
+# Location coordinates (Pune, India)
+lat, lon = 18.60045034542101, 73.79717288999893
+
+# API URL for 5-day forecast
+api_url = f"http://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={api_key}"
+
+# Fetch weather data
+response = requests.get(api_url)
+weather_data = response.json()
+
+print("Response Keys:", weather_data.keys())
+print("Forecast count:", len(weather_data.get("list", [])))
+
+# Extract relevant data from API response
+timestamps = [pd.to_datetime(item['dt'], unit='s') for item in weather_data['list']]
+temperatures = [item['main']['temp'] for item in weather_data['list']]
+humidity = [item['main']['humidity'] for item in weather_data['list']]
+wind_speed = [item['wind']['speed'] for item in weather_data['list']]
+weather_description = [item['weather'][0]['description'] for item in weather_data['list']]
+
+# Create DataFrame
+weather_df = pd.DataFrame({
+    "Timestamp": timestamps,
+    "Temperature": temperatures,
+    "Humidity": humidity,
+    "Wind_Speed": wind_speed,
+    "Weather_Description": weather_description,
+})
+
+print("\nWeather DataFrame Head:")
+print(weather_df.head())
+
+# Handle missing values and convert temperature from Kelvin to Celsius
+weather_df.fillna(0, inplace=True)
+
+# Convert temperature from Kelvin to Celsius
+weather_df["Temperature"] = weather_df["Temperature"].apply(
+    lambda x: x - 273.15 if isinstance(x, (int, float)) else x
+)
+
+# Set Timestamp as index
+weather_df.set_index("Timestamp", inplace=True)
+
+print("\nWeather DataFrame Info:")
+print(weather_df.info())
+
+# Analyze weather patterns
+max_temp = weather_df["Temperature"].max()
+min_temp = weather_df["Temperature"].min()
+avg_temp = weather_df["Temperature"].mean()
+
+print(f"\nMax Temp: {max_temp:.2f} °C")
+print(f"Min Temp: {min_temp:.2f} °C")
+print(f"Avg Temp: {avg_temp:.2f} °C")
+
+# Visualize temperature and humidity over time
+plt.figure(figsize=(12, 5))
+plt.plot(weather_df.index, weather_df["Temperature"], label="Temperature (°C)")
+plt.plot(weather_df.index, weather_df["Humidity"], label="Humidity (%)")
+plt.title("Temperature & Humidity Over Time")
+plt.xlabel("Time")
+plt.ylabel("Value")
+plt.legend()
+plt.show()
+
+# Visualize wind speed over time
+plt.figure(figsize=(12, 4))
+plt.plot(weather_df.index, weather_df["Wind_Speed"], label="Wind Speed (m/s)", color="orange")
+plt.title("Wind Speed Over Time")
+plt.xlabel("Time")
+plt.ylabel("m/s")
+plt.legend()
+plt.show()
+
+# Aggregate by day
+daily_summary = weather_df.resample("D").agg({
+    "Temperature": ["mean", "min", "max"],
+    "Humidity": "mean",
+    "Wind_Speed": "mean"
+})
+
+print("\nDaily Summary:")
+print(daily_summary)
+

@@ -1,0 +1,123 @@
+# Air Quality Data Analysis and Visualization
+# This code analyzes air quality data and creates visualizations
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import warnings
+
+# Ignore all warnings
+warnings.filterwarnings("ignore")
+
+# Load the dataset
+df = pd.read_csv("Air Quality.csv")
+
+# Display dataset information
+print("Dataset Info:")
+print(df.info())
+
+# Check for missing values
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# Convert date to datetime and extract year
+df['date'] = pd.to_datetime(df['date'])
+df['year'] = df['date'].dt.year
+df = df.sort_values('date')
+
+print("\nData Types:")
+print(df.dtypes)
+
+# Handle missing values
+cat_cols = df.select_dtypes(include=['object']).columns
+num_cols = ['so2', 'no2', 'rspm', 'spm', 'pm2_5']
+
+# Fill categorical missing values with "Unknown"
+for col in cat_cols:
+    df[col] = df[col].fillna("Unknown")
+
+# Fill numerical missing values with median
+for col in num_cols:
+    df[col] = df[col].fillna(df[col].median())
+
+# Check remaining nulls
+print("\nMissing Values After Handling:")
+print(df.isnull().sum())
+
+# Drop sampling_date column and remove duplicates
+df.drop(columns='sampling_date', axis=1, inplace=True)
+print("\nBefore Drop Duplicates:", df.duplicated().sum())
+df.drop_duplicates(inplace=True)
+print("After Drop Duplicates:", df.duplicated().sum())
+
+# Aggregate pollutants by date
+pollutants = ['so2', 'no2', 'rspm', 'spm']
+daily_data = df.groupby('date')[pollutants].mean()
+print("\nDaily Data Head:")
+print(daily_data.head())
+
+# Visualize overall AQI trend (using RSPM as proxy)
+plt.figure(figsize=(12, 6))
+sns.lineplot(x=daily_data.index, y=daily_data['rspm'], color='red')
+plt.title("Overall AQI Trend Over Time")
+plt.xlabel("Date")
+plt.ylabel("AQI (RSPM)")
+plt.show()
+
+# Visualize trends of individual pollutants
+plt.figure(figsize=(12, 6))
+for col in pollutants:
+    sns.lineplot(x=daily_data.index, y=daily_data[col], label=col)
+plt.title("Trends of Individual Pollutants Over Time")
+plt.xlabel("Date")
+plt.ylabel("Pollutant Levels")
+plt.legend()
+plt.show()
+
+# Aggregate by year
+yearly_data = daily_data.resample('Y').mean()
+plt.figure(figsize=(10, 6))
+plt.bar(yearly_data.index.year, yearly_data['rspm'], color='orange')
+plt.title("Average AQI by Year (RSPM as proxy)")
+plt.xlabel("Year")
+plt.ylabel("Average AQI (RSPM)")
+plt.show()
+
+# Visualize pollutant levels by year using boxplots
+for pollutant in pollutants:
+    plt.figure(figsize=(14, 6))
+    sns.boxplot(
+        x='year',
+        y=pollutant,
+        data=df,
+        palette="coolwarm",
+        showmeans=True
+    )
+    plt.title(f'{pollutant.upper()} Levels by Year', fontsize=16, fontweight='bold')
+    plt.xlabel('Year', fontsize=12)
+    plt.ylabel(f'{pollutant.upper()} Concentration', fontsize=12)
+    plt.xticks(rotation=45)
+    plt.grid(axis='y', linestyle='--', alpha=0.7)
+    plt.show()
+
+# Create bubble chart: RSPM vs NO2 with SO2 as bubble size
+plt.figure(figsize=(8, 6))
+sns.scatterplot(x=df['no2'], y=df['rspm'], size=df['so2'], 
+                sizes=(20, 200), alpha=0.5, hue=df['so2'], palette="coolwarm")
+plt.title("Bubble Chart: AQI (RSPM) vs NO2 with SO2 as Bubble Size")
+plt.xlabel("NO2")
+plt.ylabel("AQI (RSPM)")
+plt.legend(title="SO2 Level")
+plt.show()
+
+# Create stacked bar chart showing pollutant contribution over years
+avg_df = df.groupby('year')[pollutants].mean()
+avg_df.plot(kind='bar', stacked=True, figsize=(14, 6), colormap='tab20')
+plt.title("Stacked Pollutant Contribution to AQI Over Years", fontsize=16, fontweight='bold')
+plt.xlabel("Year", fontsize=12)
+plt.ylabel("Average Concentration / AQI Contribution", fontsize=12)
+plt.xticks(rotation=45)
+plt.legend(title='Pollutant')
+plt.show()
+

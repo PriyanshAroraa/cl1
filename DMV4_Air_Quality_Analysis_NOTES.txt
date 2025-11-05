@@ -1,0 +1,171 @@
+================================================================================
+NOTES: DMV4 - Air Quality Data Analysis and Visualization
+================================================================================
+
+PROJECT DESCRIPTION:
+This project analyzes air quality data, including data cleaning, time series
+analysis, and multiple visualizations. It identifies trends in pollutant
+levels over time and creates various charts for comprehensive analysis.
+
+================================================================================
+CODE EXPLANATION:
+================================================================================
+
+1. DATA LOADING:
+   - Loads Air Quality.csv dataset
+   - Contains air quality measurements: SO2, NO2, RSPM, SPM, PM2.5
+   - Dataset has 49005 entries with 13 columns
+
+2. DATA PREPROCESSING:
+   - Converts date column to datetime format
+   - Extracts year from date for temporal analysis
+   - Sorts data by date for time series operations
+
+3. MISSING VALUE HANDLING:
+   - Fills categorical missing values with "Unknown"
+   - Fills numerical missing values with median (robust to outliers)
+   - Handles different column types appropriately
+
+4. DATA CLEANING:
+   - Drops redundant 'sampling_date' column
+   - Removes duplicate rows
+   - Ensures data quality and consistency
+
+5. TIME SERIES AGGREGATION:
+   - Groups pollutants by date (daily aggregation)
+   - Calculates mean values for each pollutant per day
+   - Prepares data for time series visualization
+
+6. VISUALIZATION 1: Overall AQI Trend
+   - Line plot showing RSPM (Respirable Suspended Particulate Matter) over time
+   - RSPM used as proxy for overall Air Quality Index
+   - Shows long-term air quality trends
+
+7. VISUALIZATION 2: Individual Pollutant Trends
+   - Multiple line plots showing trends for SO2, NO2, RSPM, SPM
+   - Compares patterns across different pollutants
+   - Identifies which pollutants are increasing/decreasing
+
+8. VISUALIZATION 3: Yearly Average AQI
+   - Bar chart showing average RSPM by year
+   - Summarizes yearly trends
+   - Easy to compare across years
+
+9. VISUALIZATION 4: Pollutant Levels by Year (Boxplots)
+   - Boxplots for each pollutant showing distribution by year
+   - Shows median, quartiles, outliers for each year
+   - Identifies year-to-year variations and trends
+
+10. VISUALIZATION 5: Bubble Chart
+    - Scatter plot with RSPM vs NO2
+    - Bubble size represents SO2 levels
+    - Color represents SO2 levels
+    - Shows relationships between multiple pollutants
+
+11. VISUALIZATION 6: Stacked Bar Chart
+    - Stacked bar chart showing pollutant contribution by year
+    - Shows relative contribution of each pollutant
+    - Identifies which pollutants dominate each year
+
+================================================================================
+KEY CONCEPTS:
+================================================================================
+
+1. Time Series Analysis:
+   - Data indexed by time (date)
+   - Enables temporal trend analysis
+   - Resampling operations (daily, yearly)
+
+2. Data Aggregation:
+   - Groupby operations by date
+   - Calculate mean, median, sum, etc.
+   - Reduces granularity for summary statistics
+
+3. Data Visualization:
+   - Line plots: show trends over time
+   - Bar charts: compare values across categories
+   - Boxplots: show distribution and outliers
+   - Bubble charts: show relationships between multiple variables
+   - Stacked charts: show composition and relative contributions
+
+4. Air Quality Pollutants:
+   - SO2: Sulfur Dioxide
+   - NO2: Nitrogen Dioxide
+   - RSPM: Respirable Suspended Particulate Matter
+   - SPM: Suspended Particulate Matter
+   - PM2.5: Particulate Matter 2.5 micrometers
+
+5. Median Imputation:
+   - More robust than mean for numerical data
+   - Less affected by outliers
+   - Preserves central tendency
+
+================================================================================
+VIVA QUESTIONS & ANSWERS:
+================================================================================
+
+Q1: What is time series analysis and why is it important?
+A1: Time series analysis studies data indexed by time to identify trends,
+    patterns, and seasonal variations. It's important for understanding
+    how air quality changes over time and predicting future trends.
+
+Q2: Why do we use median instead of mean for missing value imputation?
+A2: Median is more robust to outliers than mean. Air quality data often
+    has extreme values (outliers), and median better represents typical
+    values. Mean can be skewed by outliers.
+
+Q3: What are the different air quality pollutants analyzed?
+A3: SO2 (Sulfur Dioxide), NO2 (Nitrogen Dioxide), RSPM (Respirable
+    Suspended Particulate Matter), SPM (Suspended Particulate Matter),
+    PM2.5 (Particulate Matter 2.5 micrometers). Each affects health
+    differently.
+
+Q4: What is the difference between RSPM and SPM?
+A4: RSPM (Respirable SPM) are particles that can enter respiratory system
+    (smaller particles). SPM includes all suspended particles. RSPM is
+    more harmful as it penetrates deeper into lungs.
+
+Q5: Why do we use RSPM as proxy for AQI?
+A5: RSPM is commonly used as a proxy for overall Air Quality Index because
+    it represents respirable particles that directly affect health. It's
+    a key indicator of air quality in many regions.
+
+Q6: What insights can we get from boxplots?
+A6: Boxplots show distribution: median (center line), quartiles (box edges),
+    outliers (points), and spread. Yearly boxplots reveal trends, variability,
+    and identify years with particularly high/low pollution.
+
+Q7: What does a bubble chart show?
+A7: Bubble chart shows relationships between multiple variables simultaneously.
+    X-axis: one variable, Y-axis: another variable, bubble size: third variable,
+    color: fourth variable. Here it shows RSPM vs NO2 with SO2 as size/color.
+
+Q8: What is the purpose of stacked bar chart?
+A8: Stacked bar chart shows composition and relative contribution of each
+    component. Each bar represents total (sum), segments show individual
+    contributions. Helps identify dominant pollutants and changes over time.
+
+Q9: How does data aggregation help in analysis?
+A9: Aggregation reduces granularity and reveals patterns. Daily aggregation
+    smooths out fluctuations, yearly aggregation shows long-term trends.
+    Helps identify seasonal patterns and overall trends.
+
+Q10: What are the steps in data cleaning for air quality data?
+A10: Steps: 1) Load data, 2) Convert date to datetime, 3) Handle missing
+     values (median for numeric, "Unknown" for categorical), 4) Remove
+     duplicates, 5) Sort by date, 6) Aggregate by time periods. Ensures
+     data quality and prepares for analysis.
+
+================================================================================
+TECHNICAL DETAILS:
+================================================================================
+
+- Dataset: Air Quality.csv (49005 entries, 13 columns)
+- Pollutants: SO2, NO2, RSPM, SPM, PM2.5
+- Preprocessing: Missing value imputation, duplicate removal
+- Aggregation: Daily, yearly
+- Visualization: Line plots, bar charts, boxplots, bubble charts, stacked charts
+- Libraries: pandas, numpy, matplotlib, seaborn
+
+================================================================================
+

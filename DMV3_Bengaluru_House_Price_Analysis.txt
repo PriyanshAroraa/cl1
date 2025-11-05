@@ -1,0 +1,125 @@
+# Bengaluru House Price Data Analysis
+# This code analyzes house prices in Bengaluru and prepares data for modeling
+
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load the dataset
+df = pd.read_csv("Bengaluru_House_Data.csv")
+
+# Display dataset information
+print("Dataset Info:")
+print(df.info())
+
+# Convert columns to numeric
+df['total_sqft'] = pd.to_numeric(df['total_sqft'], errors='coerce')
+df['balcony'] = pd.to_numeric(df['balcony'], errors='coerce')
+
+print("\nDataset Info After Conversion:")
+print(df.info())
+
+# Calculate price per square foot
+df['price_per_sqft'] = df['price'] * 100000 / df['total_sqft']
+print("\nDataset with Price per Sqft:")
+print(df.head())
+
+# Check for missing values
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# Drop society column and fill balcony missing values
+df.drop('society', axis=1, inplace=True)
+df['balcony'] = df['balcony'].fillna(1)
+
+# Drop remaining missing values
+df.dropna(inplace=True)
+
+print("\nMissing Values After Cleaning:")
+print(df.isnull().sum())
+
+# Display unique area types
+print("\nArea Types:")
+print(df['area_type'].unique())
+
+# Display categorical columns
+categorical_cols = df.select_dtypes(include=['object']).columns
+print("\nCategorical Columns:")
+print(categorical_cols)
+
+# Analyze average price by area type
+avg_price_by_location = df.groupby('area_type')['price'].mean().reset_index()
+print("\nAverage Price by Area Type:")
+print(avg_price_by_location)
+
+# Create copy for analysis
+df1 = df.copy()
+
+# Analyze maximum prices
+print("\nMax Price by Area Type:")
+print(df1.groupby('area_type')['price'].max())
+
+print("\nMax Price by Size:")
+print(df1.groupby('size')['price'].max())
+
+print("\nMax Price by Location:")
+print(df1.groupby('location')['price'].max())
+
+# Visualize numeric features using boxplots
+plt.figure(figsize=(12, 6))
+sns.boxplot(data=df.select_dtypes(include=['number']), orient='h')
+plt.title("Boxplots of Numeric Features in House Price Dataset")
+plt.xticks(rotation=45)
+plt.show()
+
+# Remove outliers using IQR method
+def remove_outliers_iqr(data, column):
+    Q1 = np.percentile(data[column], 25)
+    Q3 = np.percentile(data[column], 75)
+    IQR = Q3 - Q1
+    ll = Q1 - 1.5 * IQR
+    ul = Q3 + 1.5 * IQR
+    return data[(data[column] >= ll) & (data[column] <= ul)]
+
+print("\nRemoving outliers...")
+for col in ['total_sqft', 'bath', 'price', 'price_per_sqft']:
+    df = remove_outliers_iqr(df, col)
+
+print(f"Dataset shape after outlier removal: {df.shape}")
+
+# Prepare features and target for modeling
+X = df.drop(['price'], axis='columns')
+y = df['price']
+
+print("\nFeatures Shape:", X.shape)
+print("Target Shape:", y.shape)
+
+# Split data for modeling
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=10
+)
+
+print("\nTrain-Test Split:")
+print(f"X_train shape: {X_train.shape}, y_train shape: {y_train.shape}")
+print(f"X_test shape: {X_test.shape}, y_test shape: {y_test.shape}")
+
+# Visualize price distribution
+plt.figure(figsize=(8, 6))
+plt.hist(df['price'], bins=50)
+plt.xlabel("Price (in Lakhs)")
+plt.ylabel("Count")
+plt.title("Distribution of House Prices")
+plt.show()
+
+# Visualize top 10 locations by average price
+plt.figure(figsize=(12, 6))
+location_prices = df.groupby('location')['price'].mean().sort_values(ascending=False).head(10)
+sns.barplot(x=location_prices.index, y=location_prices.values, palette="viridis")
+plt.xticks(rotation=45)
+plt.title("Top 10 Locations by Average Price")
+plt.ylabel("Average Price (Lakh ₹)")
+plt.show()
+
